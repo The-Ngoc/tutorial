@@ -21,6 +21,7 @@ import { UsersModule } from './users/users.module';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
+      envFilePath: process.env.NODE_ENV === 'test' ? '.env.test' : '.env',
     }),
     I18nModule.forRoot({
       fallbackLanguage: 'vi',
@@ -33,7 +34,10 @@ import { UsersModule } from './users/users.module';
         AcceptLanguageResolver,
       ],
     }),
-    TypeOrmModule.forRoot(dataSourceOptions),
+    TypeOrmModule.forRoot({
+      ...dataSourceOptions,
+      autoLoadEntities: true,
+    }),
     RedisModule,
     AttachmentsModule,
     UsersModule,

@@ -1,7 +1,10 @@
 import { config } from 'dotenv';
+import * as path from 'path';
 import { DataSource, DataSourceOptions } from 'typeorm';
 
-config();
+const isTest = process.env.NODE_ENV === 'test';
+const envFile = isTest ? '.env.test' : '.env';
+config({ path: envFile });
 
 export const dataSourceOptions: DataSourceOptions = {
     type: 'mysql',
@@ -10,9 +13,9 @@ export const dataSourceOptions: DataSourceOptions = {
     username: process.env.DB_USERNAME || 'root',
     password: process.env.DB_PASSWORD || '',
     database: process.env.DB_DATABASE || 'medium',
-    entities: ['dist/**/*.entity{.ts,.js}'],
-    migrations: ['dist/database/migrations/*{.ts,.js}'],
-    synchronize: false,
+    entities: isTest ? [] : [path.join(__dirname, '..', '**', '*.entity{.ts,.js}')],
+    migrations: isTest ? [] : [path.join(__dirname, 'migrations', '*{.ts,.js}')],
+    synchronize: isTest,
 };
 
 const dataSource = new DataSource(dataSourceOptions);
